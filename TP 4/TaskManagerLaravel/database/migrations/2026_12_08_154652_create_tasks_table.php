@@ -12,13 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tasks', function (Blueprint $table) {
-            $table->increments('id_task');
-            $table->string('title', 100);
-            $table->text('description')->nullable();
-            $table->date('creation_date');
-            $table->date('due_date')->nullable();
-            $table->enum('priority', ['Faible', 'Moyenne', 'Élevée'])->default('Moyenne');
-            $table->enum('status', ['À faire', 'En cours', 'Terminée'])->default('À faire');
+            $table->id();
+            $table->timestamps();
         });
     }
 

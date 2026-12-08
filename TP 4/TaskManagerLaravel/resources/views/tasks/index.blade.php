@@ -7,6 +7,33 @@
     <p>Voici les tâches enregistrées dans l'application TaskManager.
         Nombre de tâches : <strong>{{ $total }}</strong></p>
 
+    <style>
+        .flash-box {
+            background: #e8f5e9; border: 1px solid #2e7d32;
+            padding: 0.8rem 1rem; margin-bottom: 1rem;
+        }
+    </style>
+
+    <p><a class="btn" href="{{ route('tasks.create') }}">+ Ajouter une tâche</a></p>
+
+    @if (session('success'))
+        <div class="flash-box">
+            <strong>{{ session('success') }}</strong>
+        </div>
+    @endif
+
+    @if (session('submitted_task'))
+        <div class="flash-box">
+            <strong>Données validées reçues (non enregistrées) :</strong>
+            <ul>
+                @foreach (session('submitted_task') as $field => $value)
+                    <li><code>{{ $field }}</code> : {{ $value ?? '(vide)' }}</li>
+                @endforeach
+            </ul>
+            <small>La liste ne change pas : rien n'est stocké.</small>
+        </div>
+    @endif
+
     @if ($total === 0)
         <p>Aucune tâche à afficher pour le moment.</p>
     @else

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
 class TaskController extends Controller
 {
     /**
@@ -115,5 +119,56 @@ class TaskController extends Controller
         ];
 
         return view('about', compact('appName', 'features'));
+    }
+
+    /**
+     * Affiche le formulaire d'ajout d'une tâche.
+     */
+    public function create(): View
+    {
+        return view('tasks.create');
+    }
+
+    /**
+     * Reçoit et valide les données du formulaire d'ajout.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        // 1. Validation (exercices 1, 2, 3 et 5 inclus)
+        $validated = $request->validate([
+            'title'       => 'required|string|max:100',
+            'description' => 'nullable|string|max:500',
+            'priority'    => 'required|in:low,medium,high',
+            'status'      => 'required|in:pending,in_progress,completed',
+            'due_date'    => 'nullable|date_format:Y-m-d|after_or_equal:today',
+        ], [
+            'title.required'          => 'Le titre est obligatoire.',
+            'title.string'            => 'Le titre doit être une chaîne de caractères.',
+            'title.max'               => 'Le titre ne doit pas dépasser :max caractères.',
+            'description.string'      => 'La description doit être une chaîne de caractères.',
+            'description.max'         => 'La description ne doit pas dépasser :max caractères.',
+            'priority.required'       => 'La priorité est obligatoire.',
+            'priority.in'             => 'La priorité choisie est invalide.',
+            'status.required'         => 'Le statut est obligatoire.',
+            'status.in'               => 'Le statut choisi est invalide.',
+            'due_date.date_format'    => 'La date d\'échéance doit respecter le format AAAA-MM-JJ.',
+            'due_date.after_or_equal' => 'La date d\'échéance ne peut pas être antérieure à aujourd\'hui.',
+        ]);
+
+        // 2. Construction de la tâche à partir des seules données validées
+        $task = [
+            'id_task'     => count($this->getTasks()) + 1,
+            'title'       => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'priority'    => $validated['priority'],
+            'status'      => $validated['status'],
+            'due_date'    => $validated['due_date'] ?? null,
+        ];
+
+        // 3. Redirection (Post/Redirect/Get) avec messages flash
+        return redirect()
+            ->route('tasks.index')
+            ->with('success', 'La tâche « ' . $validated['title'] . ' » a bien été reçue.')
+            ->with('submitted_task', $task);
     }
 }
